@@ -41,6 +41,9 @@ const PackageList = ({ packages, selectedPackageId, onSelectPackage }) => {
                                 <li key={index} style={styles.featureItem}>• {feature}</li>
                             ))}
                         </ul>
+                        {pkg.description && (
+                            <p style={styles.description}>{pkg.description}</p>
+                        )}
                     </div>
                 </div>
             ))}
@@ -130,6 +133,15 @@ const styles = {
     },
     featureItem: {
         marginBottom: '0.5rem',
+    },
+    description: {
+        marginTop: '1rem',
+        paddingTop: '1rem',
+        borderTop: '1px solid #eee',
+        fontSize: '0.85rem',
+        color: '#666',
+        fontStyle: 'italic',
+        lineHeight: '1.5',
     }
 };
 

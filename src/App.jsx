@@ -5,7 +5,7 @@ import PackageList from './components/PackageList';
 import AddOnList from './components/AddOnList';
 import OrderForm from './components/OrderForm';
 import OrderSummary from './components/OrderSummary';
-import { packagesData, addOnsData } from './data/packages';
+import { packagesData, addOnsData, listingMediaAddOns, listingMediaAdditionalServices } from './data/packages';
 
 function App() {
     const [selectedCategory, setSelectedCategory] = useState('listing');
@@ -44,6 +44,9 @@ function App() {
     };
 
     const currentPackages = selectedCategory ? packagesData[selectedCategory] : [];
+    const currentAddOns = selectedCategory === 'listing' 
+        ? [...listingMediaAddOns, ...listingMediaAdditionalServices] 
+        : addOnsData;
 
     // Computed data for summary
     const selectedPackageItem = useMemo(() => {
@@ -52,9 +55,12 @@ function App() {
     }, [selectedCategory, selectedPackageId]);
 
     const selectedAddOnItems = useMemo(() => {
-        const allAddOns = addOnsData.flatMap(section => section.options);
+        const addOnsToUse = selectedCategory === 'listing' 
+            ? [...listingMediaAddOns, ...listingMediaAdditionalServices]
+            : addOnsData;
+        const allAddOns = addOnsToUse.flatMap(section => section.options || []);
         return allAddOns.filter(item => selectedAddOns.includes(item.id));
-    }, [selectedAddOns]);
+    }, [selectedAddOns, selectedCategory]);
 
 
     return (
@@ -76,14 +82,18 @@ function App() {
                         onSelectPackage={handlePackageSelect}
                     />
 
-                    <h2 style={{ textAlign: 'center', margin: '4rem 0 2rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
-                        Customize Your Order
-                    </h2>
-                    <AddOnList
-                        sections={addOnsData}
-                        selectedAddOns={selectedAddOns}
-                        onToggleAddOn={handleAddOnToggle}
-                    />
+                    {selectedCategory === 'listing' && (
+                        <>
+                            <h2 style={{ textAlign: 'center', margin: '4rem 0 2rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                                Customize Your Order
+                            </h2>
+                            <AddOnList
+                                sections={currentAddOns}
+                                selectedAddOns={selectedAddOns}
+                                onToggleAddOn={handleAddOnToggle}
+                            />
+                        </>
+                    )}
 
                     <OrderForm
                         formData={formData}
